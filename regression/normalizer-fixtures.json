@@ -1,0 +1,68 @@
+[
+  {
+    "id": "zh_transcript",
+    "lang": "zh",
+    "description": "中文逐字稿",
+    "input": "今天市场出现了一个明显变化。很多人以为这只是短期波动，但核心信号其实更偏向结构性拐点。我们先看价格，再看资金，最后看预期差。",
+    "expect": {
+      "inputType": "transcript",
+      "minSections": 2,
+      "titleIncludes": ["今天市场"]
+    }
+  },
+  {
+    "id": "zh_tagged",
+    "lang": "zh",
+    "description": "中文带标签稿",
+    "input": "标题：机器人赛道到了真正拼交付的时候\n\n【正文】市场已经不再只看概念，而是看谁能把系统真正落地到工厂和车端。\n\n【结论】接下来比的不是讲故事能力，而是量产能力。",
+    "expect": {
+      "inputType": "mixed",
+      "minSections": 2,
+      "titleIncludes": ["机器人赛道"]
+    }
+  },
+  {
+    "id": "en_markdown",
+    "lang": "en",
+    "description": "英文 Markdown 稿",
+    "input": "# **Closing Summary**\n\n**Third:** Tesla's robotaxi push is no longer a concept.\n- **Scale** is now the real question.\n- \"Execution\" is what investors are pricing in.\n\nSummary: **This is not just a car update**. It's a platform transition.",
+    "expect": {
+      "inputType": "mixed",
+      "minSections": 2,
+      "titleIncludes": ["Tesla's", "Robotaxi"]
+    }
+  },
+  {
+    "id": "en_outline",
+    "lang": "en",
+    "description": "英文提纲稿",
+    "input": "Title: Apple Earnings in Three Takeaways\n1. iPhone revenue beat expectations\n2. Services growth stayed resilient\n3. Guidance signaled a more cautious next quarter",
+    "expect": {
+      "inputType": "outline",
+      "minSections": 3,
+      "titleIncludes": ["Apple", "Earnings"]
+    }
+  },
+  {
+    "id": "en_long_title",
+    "lang": "en",
+    "description": "英文长标题稿",
+    "input": "Tesla's Robotaxi Platform Shift Could Reshape the Economics of Autonomous Ride-Hailing Faster Than Most Investors Expect\n\nThe market is no longer pricing a distant concept. It is starting to price deployment speed, utilization, and network economics.",
+    "expect": {
+      "inputType": "article",
+      "minSections": 1,
+      "titleIncludes": ["Robotaxi", "Economics"]
+    }
+  },
+  {
+    "id": "mixed_lang_structure",
+    "lang": "en",
+    "description": "中英混合结构稿",
+    "input": "Title: AI open-source race enters a new phase\n\n【正文】IBM and Meta are pushing a shared infrastructure plan, but市场真正关注的是谁能把训练和部署成本打下来。\n\nSummary: The next winner may be defined by tooling, not only by the model.",
+    "expect": {
+      "inputType": "mixed",
+      "minSections": 2,
+      "titleIncludes": ["AI", "open-source"]
+    }
+  }
+]

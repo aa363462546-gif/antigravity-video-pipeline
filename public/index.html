@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>反重力视频生成器 - 真时序面板</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          "Inter",
+          -apple-system,
+          sans-serif;
+        background: #0a0a0f;
+        color: #e0e0e0;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 24px;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* ===== HEADER ===== */
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+      .header h1 {
+        font-size: 32px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #a78bfa, #818cf8, #6366f1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .main-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1.8fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      /* ===== CARD ===== */
+      .card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        padding: 24px;
+        backdrop-filter: blur(20px);
+      }
+      .card-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 20px;
+      }
+
+      /* ===== FORMS ===== */
+      .form-group {
+        margin-bottom: 20px;
+      }
+      .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #aaa;
+        margin-bottom: 8px;
+      }
+      .form-control {
+        width: 100%;
+        padding: 14px 16px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.04);
+        color: #fff;
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.25s;
+        outline: none;
+      }
+      .form-control:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+      }
+      textarea.form-control {
+        resize: vertical;
+        min-height: 180px;
+      }
+
+      .btn-primary {
+        width: 100%;
+        padding: 16px;
+        border: none;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 600;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .btn-primary:active {
+        transform: translateY(2px);
+      }
+      .btn-primary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      /* ===== STAGES (TRUE PROGRESS) ===== */
+      .stage-list {
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .stage-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.3);
+        border-left: 3px solid #333;
+        transition: 0.3s ease;
+      }
+      .stage-item.pending {
+        opacity: 0.5;
+      }
+      .stage-item.running {
+        border-left-color: #fbbf24;
+        background: rgba(251, 191, 36, 0.05);
+      }
+      .stage-item.success {
+        border-left-color: #34d399;
+        background: rgba(52, 211, 153, 0.05);
+      }
+      .stage-item.error {
+        border-left-color: #ef4444;
+        background: rgba(239, 68, 68, 0.05);
+      }
+
+      .stage-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+      }
+      .stage-status {
+        font-size: 12px;
+        color: #aaa;
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .progress-bar-bg {
+        width: 100%;
+        height: 6px;
+        background: #222;
+        border-radius: 3px;
+        margin-top: 8px;
+        overflow: hidden;
+        display: none;
+      }
+      .progress-bar-fill {
+        height: 100%;
+        background: #6366f1;
+        width: 0%;
+        transition: width 0.1s linear;
+      }
+
+      /* ===== TERMINAL ===== */
+      .terminal-wrapper {
+        background: #000;
+        border-radius: 10px;
+        padding: 16px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: #a5b4fc;
+        height: 260px;
+        overflow-y: auto;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+      .terminal-wrapper .success-log {
+        color: #34d399;
+      }
+      .terminal-wrapper .warn-log {
+        color: #fbbf24;
+      }
+      .terminal-wrapper .error-log {
+        color: #ef4444;
+      }
+      .terminal-wrapper .info-log {
+        color: #38bdf8;
+      }
+
+      /* ===== VIDEO ===== */
+      .video-section {
+        margin-top: 24px;
+        display: none;
+      }
+      .video-section video {
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <h1>🚀 自动生成流水线看板</h1>
+      </header>
+
+      <div class="main-grid">
+        <!-- LEFT PANEL: INPUT -->
+        <div class="card">
+          <div class="card-title">📝 任务投递区</div>
+
+          <div class="form-group">
+            <label>语音优先级引擎</label>
+            <select id="langInput" class="form-control">
+              <option value="zh">🇨🇳 中文新闻 (默认 CosyVoice/EdgeTTS)</option>
+              <option value="en" selected>
+                🇺🇸 英文内容 (绝对优先 CosyVoice → 降级 Kokoro)
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>原始口播稿</label>
+            <textarea id="scriptInput" class="form-control">
+Tesla’s "Car Era" is officially coming to an end. This month, the steering-wheel-free Cybercab officially entered mass production at Giga Texas...</textarea
+            >
+          </div>
+
+          <div class="form-group">
+            <label>生成模式</label>
+            <select id="modeInput" class="form-control">
+              <option value="preview">预览模式 (优先速度，弱化对齐)</option>
+              <option value="full" selected>成片模式 (保留现有高质量链)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>背景资源包</label>
+            <select id="backgroundPackInput" class="form-control">
+              <option value="auto" selected>自动推荐</option>
+              <option value="abstract-tech">abstract-tech</option>
+              <option value="finance-market">finance-market</option>
+              <option value="global-business">global-business</option>
+              <option value="tesla-ev">tesla-ev</option>
+              <option value="china-news">china-news</option>
+            </select>
+          </div>
+
+          <button class="btn-primary" id="renderBtn" onclick="startTask()">
+            ⚡ 激活系统，启动物理渲染
+          </button>
+
+          <div class="video-section" id="videoSection">
+            <video id="videoPlayer" controls></video>
+            <a
+              id="downloadLnk"
+              style="
+                display: block;
+                text-align: center;
+                margin-top: 10px;
+                color: #818cf8;
+                text-decoration: none;
+                font-size: 14px;
+                font-weight: 600;
+              "
+              href="#"
+              download="antigravity_video.mp4"
+              >⬇️ 保存视频到本地</a
+            >
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL: MONITORING -->
+        <div class="card">
+          <div class="card-title">📡 核心状态追踪器</div>
+
+          <!-- Stages Tracker -->
+          <div class="stage-list" id="stageList">
+            <div class="stage-item pending" id="s_init">
+              <span class="stage-name">1. 文案读取与资源调配</span>
+              <span class="stage-status" id="ss_init">Wait</span>
+            </div>
+            <div class="stage-item pending" id="s_tts">
+              <span class="stage-name">2. TTS 智能语音级联生成</span>
+              <span class="stage-status" id="ss_tts">Wait</span>
+            </div>
+            <div class="stage-item pending" id="s_vtt">
+              <span class="stage-name">3. Whisper / 场记对齐</span>
+              <span class="stage-status" id="ss_vtt">Wait</span>
+            </div>
+            <div class="stage-item pending" id="s_render">
+              <div>
+                <div class="stage-name">4. Remotion 视频渲染解析</div>
+                <div class="progress-bar-bg" id="pb_bg">
+                  <div class="progress-bar-fill" id="pb_fill"></div>
+                </div>
+              </div>
+              <span class="stage-status" id="ss_render">Wait</span>
+            </div>
+            <div class="stage-item pending" id="s_out">
+              <span class="stage-name">5. 视频封装与输出盘检</span>
+              <span class="stage-status" id="ss_out">Wait</span>
+            </div>
+          </div>
+
+          <div
+            class="card-title"
+            style="margin-top: 30px; margin-bottom: 12px; font-size: 12px"
+          >
+            🖥️ 底层指令日志流 (STDOUT)
+          </div>
+          <div class="terminal-wrapper" id="terminal"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let activeEventSource = null;
+
+      function appendLog(line) {
+        const term = document.getElementById("terminal");
+        const span = document.createElement("div");
+        span.textContent = line;
+
+        // 简单上色规则
+        if (
+          line.includes("❌") ||
+          line.includes("报错") ||
+          line.includes("Error")
+        )
+          span.className = "error-log";
+        else if (
+          line.includes("✅") ||
+          line.includes("大功告成") ||
+          line.includes("成功")
+        )
+          span.className = "success-log";
+        else if (line.includes("⚠️") || line.includes("降级"))
+          span.className = "warn-log";
+        else if (line.includes("[")) span.className = "info-log";
+
+        term.appendChild(span);
+        term.scrollTop = term.scrollHeight; // 自动滚到底部
+      }
+
+      function setStage(id, status, text) {
+        const el = document.getElementById("s_" + id);
+        const sub = document.getElementById("ss_" + id);
+        el.className = "stage-item " + status;
+        if (text) sub.textContent = text;
+      }
+
+      // 状态自动机推导
+      function analyzeProgress(line) {
+        if (line.includes("流水线大脑") || line.includes("[INIT]")) {
+          setStage("init", "running", "正在解析参数");
+        }
+        if (
+          line.includes("文案暂存文件丢失") ||
+          line.includes("文案为空") ||
+          line.includes("[PIPELINE]")
+        ) {
+          setStage("init", "error", "异常中断");
+          setStage("out", "error", "执行失败");
+        }
+        if (line.includes("[SCENES]")) {
+          setStage("init", "running", "场景切分完成");
+        }
+        if (line.includes("[TTS]")) {
+          setStage("init", "success", "Done");
+          setStage("tts", "running", "引擎匹配中...");
+        }
+        if (
+          line.includes("写入音频") ||
+          line.includes("audio saved") ||
+          line.includes("实际使用模型") ||
+          line.includes("音频时长")
+        ) {
+          setStage("tts", "success", "合成完毕");
+        }
+        if (line.includes("[VTT]")) {
+          setStage("tts", "success", "合成完毕"); // 防丢
+          setStage("vtt", "running", "推导中...");
+        }
+        if (line.includes("字幕文件") || line.includes("当前使用估算 VTT")) {
+          setStage("vtt", "success", "毫秒对齐完毕");
+        }
+        if (line.includes("[DATA]") || line.includes("[RENDER]")) {
+          setStage("vtt", "success", "处理完毕");
+          setStage("render", "running", "启动中...");
+        }
+        if (line.includes("[OUTPUT] 视频完整组装成功")) {
+          setStage("render", "success", "渲染完毕");
+          setStage("out", "running", "硬盘效验中...");
+        }
+        if (line.includes("[OUTPUT] 最终视频路径")) {
+          setStage("out", "success", "文件就绪");
+        }
+
+        // ========== 进度条解析 (针对 Remotion 日志) ==========
+        // 例如: "Rendering frames 120/1200"
+        const frameMatch = line.match(/([0-9]+)\/([0-9]+)/);
+        // 例如: frames 12/3322 1m 5s remaining
+        if (
+          (frameMatch && line.includes("remaining")) ||
+          line.includes("Rendering frames")
+        ) {
+          document.getElementById("pb_bg").style.display = "block";
+          const cur = parseInt(frameMatch[1]);
+          const total = parseInt(frameMatch[2]);
+          const pct = ((cur / total) * 100).toFixed(1);
+          document.getElementById("pb_fill").style.width = pct + "%";
+
+          let estimate = line.split(frameMatch[2])[1] || "";
+          document.getElementById("ss_render").textContent =
+            `[${cur}/${total}] ${pct}% ${estimate}`;
+        }
+      }
+
+      function resetUI() {
+        document.getElementById("terminal").innerHTML = "";
+        ["init", "tts", "vtt", "render", "out"].forEach((id) =>
+          setStage(id, "pending", "Wait"),
+        );
+        document.getElementById("pb_bg").style.display = "none";
+        document.getElementById("pb_fill").style.width = "0%";
+        document.getElementById("videoSection").style.display = "none";
+      }
+
+      async function startTask() {
+        const script = document.getElementById("scriptInput").value.trim();
+        const lang = document.getElementById("langInput").value;
+        const mode = document.getElementById("modeInput").value;
+        const backgroundPack =
+          document.getElementById("backgroundPackInput").value;
+
+        if (!script) return alert("脚本不能为空");
+
+        resetUI();
+        const btn = document.getElementById("renderBtn");
+        btn.disabled = true;
+        btn.innerText = "⚔️ 执行引擎运转中... (请查看右侧雷达)";
+
+        try {
+          const res = await fetch("/api/start_render", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ script, lang, mode, backgroundPack }),
+          });
+          const data = await res.json();
+          if (!data.success) throw new Error(data.error);
+
+          // 开始 SSE 监听进度
+          if (activeEventSource) activeEventSource.close();
+          activeEventSource = new EventSource(
+            "/api/progress?jobId=" + data.jobId,
+          );
+
+          activeEventSource.onmessage = (event) => {
+            const payload = JSON.parse(event.data);
+            if (payload.type === "log") {
+              appendLog(payload.message);
+              analyzeProgress(payload.message);
+            } else if (payload.type === "finish") {
+              // 渲染彻底结束
+              btn.disabled = false;
+              btn.innerText = "⚡ 再次启动任务";
+              activeEventSource.close();
+
+              if (payload.status === "success") {
+                document.getElementById("videoSection").style.display = "block";
+                document.getElementById("videoPlayer").src = payload.url;
+                document.getElementById("downloadLnk").href = payload.url;
+              } else {
+                alert("🚫 渲染在某一步崩了，请检查右方详细日志");
+                setStage("out", "error", "执行失败");
+              }
+            }
+          };
+        } catch (e) {
+          appendLog("❌ 请求失败: " + e.message);
+          btn.disabled = false;
+          btn.innerText = "⚡ 激活系统，启动物理渲染";
+        }
+      }
+    </script>
+  </body>
+</html>

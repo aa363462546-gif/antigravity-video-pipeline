@@ -1,0 +1,74 @@
+[
+  {
+    "id": "zh_transcript",
+    "description": "中文逐字稿",
+    "passed": true,
+    "issues": [],
+    "summary": {
+      "inputType": "transcript",
+      "coverTitle": "今天市场出现了一个明显变化",
+      "sectionCount": 2,
+      "ending": "我们先看价格，再看资金，最后看预期差。"
+    }
+  },
+  {
+    "id": "zh_tagged",
+    "description": "中文带标签稿",
+    "passed": true,
+    "issues": [],
+    "summary": {
+      "inputType": "mixed",
+      "coverTitle": "机器人赛道到了真正拼交付的时候",
+      "sectionCount": 2,
+      "ending": "接下来比的不是讲故事能力，而是量产能力。"
+    }
+  },
+  {
+    "id": "en_markdown",
+    "description": "英文 Markdown 稿",
+    "passed": true,
+    "issues": [],
+    "summary": {
+      "inputType": "mixed",
+      "coverTitle": "Tesla's Robotaxi Push is No Longer a Concept.",
+      "sectionCount": 2,
+      "ending": "This is not just a car update. It's a platform transition."
+    }
+  },
+  {
+    "id": "en_outline",
+    "description": "英文提纲稿",
+    "passed": true,
+    "issues": [],
+    "summary": {
+      "inputType": "outline",
+      "coverTitle": "Apple Earnings in Three Takeaways",
+      "sectionCount": 3,
+      "ending": "Guidance signaled a more cautious next quarter"
+    }
+  },
+  {
+    "id": "en_long_title",
+    "description": "英文长标题稿",
+    "passed": true,
+    "issues": [],
+    "summary": {
+      "inputType": "article",
+      "coverTitle": "Tesla's Robotaxi Platform Shift Could Reshape the Economics of Autonomous",
+      "sectionCount": 1,
+      "ending": "Tesla's Robotaxi Platform Shift Could Reshape the Economics of Autonomous Ride-Hailing Faster Than Most Investors Expect The market is no longer pricing a…"
+    }
+  },
+  {
+    "id": "mixed_lang_structure",
+    "description": "中英混合结构稿",
+    "passed": true,
+    "issues": [],
+    "summary": {
+      "inputType": "mixed",
+      "coverTitle": "AI open-source race enters a new phase",
+      "sectionCount": 2,
+      "ending": "The next winner may be defined by tooling, not only by the model."
+    }
+  }
+]
